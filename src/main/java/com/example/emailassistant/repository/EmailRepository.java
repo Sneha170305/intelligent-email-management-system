@@ -7,4 +7,8 @@ import com.example.emailassistant.entity.Email;
 
 public interface EmailRepository extends JpaRepository<Email,Long> {
     List<Email> findByUserId(Long userId);
+    List <Email> findByUserIdAndCategory(Long userId, String category);
+    List<Email> findByUserIdAndIsImportantTrue(Long userId, boolean isImportant);
+    List<Email> findByUserIdAndIsReadFalse(Long userId, boolean isRead);
+    List<Email> findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(Long userId1, String subject, Long userId2, String body); 
 }

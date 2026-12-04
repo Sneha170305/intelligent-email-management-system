@@ -45,4 +45,34 @@ public class EmailService {
                 .orElseThrow(() -> new RuntimeException("Email not found"));
         emailRepository.delete(email);
     }
+
+    public List<Email> getEmailsByUserIdAndCategory(Long userId, String category) {
+        return emailRepository.findByUserIdAndCategory(userId, category);
+    }
+
+    public List<Email> getImportantEmailsByUserId(Long userId) {
+        return emailRepository.findByUserIdAndIsImportantTrue(userId, true);
+    }
+
+    public List<Email> getUnreadEmailsByUserId(Long userId) {
+        return emailRepository.findByUserIdAndIsReadFalse(userId, false);
+    }
+
+    public Email updateReadStatus(Long emailId, boolean isRead) {
+        Email existingEmail = emailRepository.findById(emailId)
+                .orElseThrow(() -> new RuntimeException("Email not found"));
+        existingEmail.setRead(isRead);
+        return emailRepository.save(existingEmail);
+    }
+
+    public Email updateImportantStatus(Long emailId, boolean isImportant) {
+        Email existingEmail = emailRepository.findById(emailId)
+                .orElseThrow(() -> new RuntimeException("Email not found"));
+        existingEmail.setImportant(isImportant);
+        return emailRepository.save(existingEmail);
+    }
+
+    public List<Email> searchEmails(Long userId, String keyword) {
+        return emailRepository.findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(userId, keyword, userId, keyword);
+    }
 }
