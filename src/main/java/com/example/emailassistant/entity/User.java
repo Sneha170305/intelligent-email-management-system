@@ -11,6 +11,13 @@ public class User {
     private Long Id;
     private String name;
     private String email;
+    protected User() {
+    }
+
+    public User(String name, String email){
+        this.name=name;
+        this.email=email;
+    }
 
     public Long getId(){
         return Id;

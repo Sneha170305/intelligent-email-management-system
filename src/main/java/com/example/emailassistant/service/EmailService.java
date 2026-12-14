@@ -5,6 +5,9 @@ import com.example.emailassistant.entity.Email;
 import com.example.emailassistant.entity.User;
 import com.example.emailassistant.repository.EmailRepository;
 import com.example.emailassistant.repository.UserRepository;
+import com.example.emailassistant.exception.ResourceNotFoundException;
+import com.example.emailassistant.dto.EmailResponseDTO;
+import com.example.emailassistant.dto.EmailRequestDTO;
 
 @Service
 public class EmailService {
@@ -15,64 +18,114 @@ public class EmailService {
         this.emailRepository = emailRepository;
         this.userRepository = userRepository;
     }
+    public EmailResponseDTO mapToResponseDTO(Email email) {
+        return new EmailResponseDTO(
+                email.getId(),
+                email.getSubject(),
+                email.getSender(),
+                email.getBody(),
+                email.getReceivedAt(),
+                email.getCategory(),
+                email.isRead(),
+                email.isImportant(),
+                email.getUser().getId()
+        );
+    }
+    private Email getEmailById(Long emailId) {
+        return emailRepository.findById(emailId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+        "Email not found with ID: " + emailId));
+    }
 
-    public Email saveEmail(Long userId,Email email) {
+    public EmailResponseDTO saveEmail(Long userId, EmailRequestDTO request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        email.setUser(user);
-        return emailRepository.save(email);
+                .orElseThrow(() -> new ResourceNotFoundException(
+        "User not found with ID: " + userId));
+        Email email =new Email(
+            request.getSubject(),
+            request.getSender(), 
+            request.getBody(), 
+            request.getReceivedAt(), 
+            request.getCategory(), 
+            request.isRead(), 
+            request.isImportant(), 
+            user);
+
+        Email savedEmail = emailRepository.save(email);    
+        return mapToResponseDTO(savedEmail);
     }
 
-    public List<Email> getEmailsByUserId(Long userId) {
-        return emailRepository.findByUserId(userId);
+    public List<EmailResponseDTO> getEmailsByUserId(Long userId) {
+        return emailRepository.findByUserId(userId)
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
-    public Email updateEmail(Long emailId, Email updatedEmail) {
-        Email existingEmail = emailRepository.findById(emailId)
-                .orElseThrow(() -> new RuntimeException("Email not found"));
-        existingEmail.setSubject(updatedEmail.getSubject());
-        existingEmail.setBody(updatedEmail.getBody());
-        existingEmail.setSender(updatedEmail.getSender());
-        existingEmail.setReceivedAt(updatedEmail.getReceivedAt());
-        existingEmail.setCategory(updatedEmail.getCategory());
-        existingEmail.setRead(updatedEmail.isRead());
-        existingEmail.setImportant(updatedEmail.isImportant());
-        return emailRepository.save(existingEmail);
+    public EmailResponseDTO updateEmail(Long emailId, EmailRequestDTO request) {
+        Email existingEmail=getEmailById(emailId);
+        existingEmail.setSubject(request.getSubject());
+        existingEmail.setSender(request.getSender());
+        existingEmail.setBody(request.getBody());
+        existingEmail.setReceivedAt(request.getReceivedAt());
+        existingEmail.setCategory(request.getCategory());
+        existingEmail.setRead(request.isRead());
+        existingEmail.setImportant(request.isImportant());
+        return mapToResponseDTO(emailRepository.save(existingEmail));
     }
 
     public void deleteEmail(Long emailId) {
-        Email email = emailRepository.findById(emailId)
-                .orElseThrow(() -> new RuntimeException("Email not found"));
+        Email email = getEmailById(emailId);
         emailRepository.delete(email);
     }
 
-    public List<Email> getEmailsByUserIdAndCategory(Long userId, String category) {
-        return emailRepository.findByUserIdAndCategory(userId, category);
+    public List<EmailResponseDTO> getEmailsByUserIdAndCategory(Long userId, String category) {
+        return emailRepository.findByUserIdAndCategory(userId, category)
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
-    public List<Email> getImportantEmailsByUserId(Long userId) {
-        return emailRepository.findByUserIdAndIsImportantTrue(userId, true);
+    public List<EmailResponseDTO> getImportantEmailsByUserId(Long userId) {
+        return emailRepository.findByUserIdAndIsImportantTrue(userId, true)
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
-    public List<Email> getUnreadEmailsByUserId(Long userId) {
-        return emailRepository.findByUserIdAndIsReadFalse(userId, false);
+    public List<EmailResponseDTO> getUnreadEmailsByUserId(Long userId) {
+        return emailRepository.findByUserIdAndIsReadFalse(userId, false)
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
 
-    public Email updateReadStatus(Long emailId, boolean isRead) {
-        Email existingEmail = emailRepository.findById(emailId)
-                .orElseThrow(() -> new RuntimeException("Email not found"));
+    public EmailResponseDTO updateReadStatus(Long emailId, boolean isRead) {
+        Email existingEmail=getEmailById(emailId);
         existingEmail.setRead(isRead);
-        return emailRepository.save(existingEmail);
+        return mapToResponseDTO(emailRepository.save(existingEmail));
     }
 
-    public Email updateImportantStatus(Long emailId, boolean isImportant) {
-        Email existingEmail = emailRepository.findById(emailId)
-                .orElseThrow(() -> new RuntimeException("Email not found"));
+    public EmailResponseDTO updateImportantStatus(Long emailId, boolean isImportant) {
+        Email existingEmail=getEmailById(emailId);
         existingEmail.setImportant(isImportant);
-        return emailRepository.save(existingEmail);
+        return mapToResponseDTO(emailRepository.save(existingEmail));
     }
 
-    public List<Email> searchEmails(Long userId, String keyword) {
-        return emailRepository.findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(userId, keyword, userId, keyword);
+    public List<EmailResponseDTO> searchEmails(Long userId, String keyword) {
+        return emailRepository.findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(userId, keyword, userId, keyword)
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
     }
+
+    public List<EmailResponseDTO> searchBySender(
+        Long userId, String keyword) {
+        return emailRepository
+            .findByUserIdAndSenderContainingIgnoreCase(userId, keyword)
+            .stream()
+            .map(this::mapToResponseDTO)
+            .toList();
+    }
+
 }

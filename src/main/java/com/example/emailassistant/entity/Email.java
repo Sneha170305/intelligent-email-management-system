@@ -80,8 +80,8 @@ public class Email{
     }
     public Email(String subject, String body, String sender, LocalDateTime receivedAt, String category, boolean isRead, boolean isImportant, User user) {
         this.subject = subject;
-        this.body = body;
         this.sender = sender;
+        this.body = body;
         this.receivedAt = receivedAt;
         this.category = category;
         this.isRead = isRead;

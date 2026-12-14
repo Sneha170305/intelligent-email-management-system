@@ -11,4 +11,6 @@ public interface EmailRepository extends JpaRepository<Email,Long> {
     List<Email> findByUserIdAndIsImportantTrue(Long userId, boolean isImportant);
     List<Email> findByUserIdAndIsReadFalse(Long userId, boolean isRead);
     List<Email> findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(Long userId1, String subject, Long userId2, String body); 
+    void deleteByUserId(Long userId);
+    List<Email> findByUserIdAndSenderContainingIgnoreCase(Long userId, String sender);
 }
