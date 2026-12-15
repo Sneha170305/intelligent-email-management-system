@@ -8,6 +8,7 @@ import com.example.emailassistant.repository.EmailRepository;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.emailassistant.dto.UserRequestDTO;
 import com.example.emailassistant.dto.UserResponseDTO;
+import com.example.emailassistant.exception.DuplicateEmailException;
 
 @Service
 public class UserService {
@@ -22,10 +23,14 @@ public class UserService {
         return new UserResponseDTO(user.getId(), user.getName(), user.getEmail());
     }
     public UserResponseDTO saveUser(UserRequestDTO request){
+        if(userRepository.existsByEmail(request.getEmail())){
+            throw new DuplicateEmailException("Email already exists: " );
+        }
         User user=new User(
             request.getName(),
             request.getEmail()
         );
+
         User savedUser=userRepository.save(user);
         return mapToResponseDTO(savedUser);
     }
@@ -45,6 +50,9 @@ public class UserService {
 
     public UserResponseDTO updateUser(Long id, UserRequestDTO request){
         User existingUser=getUserById(id); 
+        if(userRepository.existsByEmailAndIdNot(request.getEmail(), id)){
+            throw new DuplicateEmailException("Email already exists: " );
+        }
         existingUser.setName(request.getName());
         existingUser.setEmail(request.getEmail());
         User updatedUser=userRepository.save(existingUser);

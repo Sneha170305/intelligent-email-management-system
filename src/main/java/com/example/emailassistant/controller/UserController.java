@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.example.emailassistant.dto.UserRequestDTO;
 import com.example.emailassistant.dto.UserResponseDTO;
+import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/users")
@@ -24,7 +25,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody UserRequestDTO request) {
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO request) {
         UserResponseDTO savedUser = userService.saveUser(request);
         return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
     }
@@ -38,7 +39,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserResponseDTO updateUser(@PathVariable Long id, @RequestBody UserRequestDTO request) {
+    public UserResponseDTO updateUser(@PathVariable Long id,@Valid @RequestBody UserRequestDTO request) {
         return userService.updateUser(id, request);
     }
     @DeleteMapping("/{id}")

@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import com.example.emailassistant.dto.EmailResponseDTO;
 import com.example.emailassistant.dto.EmailRequestDTO;
-
+import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/emails")
@@ -26,7 +26,7 @@ public class EmailController {
     }
 
     @PostMapping("/user/{userId}")
-    public ResponseEntity<EmailResponseDTO> saveEmail(@PathVariable Long userId, @RequestBody EmailRequestDTO request) {
+    public ResponseEntity<EmailResponseDTO> saveEmail(@PathVariable Long userId,@Valid @RequestBody EmailRequestDTO request) {
         EmailResponseDTO savedEmail = emailService.saveEmail(userId, request);
         return new ResponseEntity<>(savedEmail, HttpStatus.CREATED);
     }
@@ -37,7 +37,7 @@ public class EmailController {
     }
 
     @PutMapping("/{emailId}")
-    public EmailResponseDTO updateEmail(@PathVariable Long emailId, @RequestBody EmailRequestDTO request) {
+    public EmailResponseDTO updateEmail(@PathVariable Long emailId,@Valid @RequestBody EmailRequestDTO request) {
         return emailService.updateEmail(emailId, request);
     }
 
