@@ -2,13 +2,16 @@ package com.example.emailassistant.service;
 import org.springframework.stereotype.Service;
 import com.example.emailassistant.repository.UserRepository;
 import com.example.emailassistant.entity.User;
-import java.util.List;
 import com.example.emailassistant.exception.ResourceNotFoundException;
 import com.example.emailassistant.repository.EmailRepository;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.emailassistant.dto.UserRequestDTO;
 import com.example.emailassistant.dto.UserResponseDTO;
 import com.example.emailassistant.exception.DuplicateEmailException;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import com.example.emailassistant.util.PaginationUtil;
 
 @Service
 public class UserService {
@@ -19,6 +22,9 @@ public class UserService {
         this.userRepository = userRepository;
         this.emailRepository = emailRepository;
     }
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("name", "email", "id");
+
+
     private UserResponseDTO mapToResponseDTO(User user) {
         return new UserResponseDTO(user.getId(), user.getName(), user.getEmail());
     }
@@ -34,11 +40,14 @@ public class UserService {
         User savedUser=userRepository.save(user);
         return mapToResponseDTO(savedUser);
     }
-    public List<UserResponseDTO> getAllUsers(){
-        return userRepository.findAll().stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+    public Page<UserResponseDTO> getAllUsers(int page, int size, String sortBy, String sortDir ){
+        Pageable pageable = PaginationUtil.createPageable(
+            page, size, sortBy, sortDir,
+            ALLOWED_SORT_FIELDS);
+        return userRepository.findAll(pageable)
+                .map(this::mapToResponseDTO);
     }
+
     public UserResponseDTO getUserResponseById(Long id){
         User user=getUserById(id);
         return mapToResponseDTO(user);

@@ -1,6 +1,5 @@
 package com.example.emailassistant.service;
 import org.springframework.stereotype.Service;
-import java.util.List;
 import com.example.emailassistant.entity.Email;
 import com.example.emailassistant.entity.User;
 import com.example.emailassistant.repository.EmailRepository;
@@ -8,6 +7,11 @@ import com.example.emailassistant.repository.UserRepository;
 import com.example.emailassistant.exception.ResourceNotFoundException;
 import com.example.emailassistant.dto.EmailResponseDTO;
 import com.example.emailassistant.dto.EmailRequestDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+//PageRequest->Creates the Pageable object with the given page number, page size, and sorting information.
+import java.util.Set;
+import com.example.emailassistant.util.PaginationUtil;
 
 @Service
 public class EmailService {
@@ -31,6 +35,9 @@ public class EmailService {
                 email.getUser().getId()
         );
     }
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("receivedAt", "category", "sender", "id", "subject");
+
+
     private Email getEmailById(Long emailId) {
         return emailRepository.findById(emailId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -55,11 +62,12 @@ public class EmailService {
         return mapToResponseDTO(savedEmail);
     }
 
-    public List<EmailResponseDTO> getEmailsByUserId(Long userId) {
-        return emailRepository.findByUserId(userId)
-                .stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+    public Page<EmailResponseDTO> getEmailsByUserId(Long userId, int page ,int size,String sortBy, String sortDir) {
+        Pageable pageable = PaginationUtil.createPageable(
+        page, size, sortBy, sortDir,
+        ALLOWED_SORT_FIELDS);
+            return emailRepository.findByUserId(userId, pageable)
+                .map(this::mapToResponseDTO);
     }
 
     public EmailResponseDTO updateEmail(Long emailId, EmailRequestDTO request) {
@@ -79,25 +87,28 @@ public class EmailService {
         emailRepository.delete(email);
     }
 
-    public List<EmailResponseDTO> getEmailsByUserIdAndCategory(Long userId, String category) {
-        return emailRepository.findByUserIdAndCategory(userId, category)
-                .stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+    public Page<EmailResponseDTO> getEmailsByUserIdAndCategory(Long userId, String category,int page ,int size,String sortBy, String sortDir) {
+        Pageable pageable = PaginationUtil.createPageable(
+        page, size, sortBy, sortDir,
+        ALLOWED_SORT_FIELDS);
+        return emailRepository.findByUserIdAndCategory(userId, category, pageable)
+                .map(this::mapToResponseDTO);
     }
 
-    public List<EmailResponseDTO> getImportantEmailsByUserId(Long userId) {
-        return emailRepository.findByUserIdAndIsImportantTrue(userId, true)
-                .stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+    public Page<EmailResponseDTO> getImportantEmailsByUserId(Long userId, int page, int size, String sortBy, String sortDir) {
+        Pageable pageable = PaginationUtil.createPageable(
+        page, size, sortBy, sortDir,
+        ALLOWED_SORT_FIELDS);
+        return emailRepository.findByUserIdAndIsImportantTrue(userId, pageable)
+                .map(this::mapToResponseDTO);
     }
 
-    public List<EmailResponseDTO> getUnreadEmailsByUserId(Long userId) {
-        return emailRepository.findByUserIdAndIsReadFalse(userId, false)
-                .stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+    public Page<EmailResponseDTO> getUnreadEmailsByUserId(Long userId, int page, int size, String sortBy, String sortDir) {
+        Pageable pageable = PaginationUtil.createPageable(
+        page, size, sortBy, sortDir,
+        ALLOWED_SORT_FIELDS);
+        return emailRepository.findByUserIdAndIsReadFalse(userId, pageable )
+                .map(this::mapToResponseDTO);
     }
 
     public EmailResponseDTO updateReadStatus(Long emailId, boolean isRead) {
@@ -112,20 +123,18 @@ public class EmailService {
         return mapToResponseDTO(emailRepository.save(existingEmail));
     }
 
-    public List<EmailResponseDTO> searchEmails(Long userId, String keyword) {
-        return emailRepository.findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(userId, keyword, userId, keyword)
-                .stream()
-                .map(this::mapToResponseDTO)
-                .toList();
+    public Page<EmailResponseDTO> searchEmails(Long userId, String keyword, int page, int size, String sortBy, String sortDir) {
+        Pageable pageable = PaginationUtil.createPageable(page, size, sortBy, sortDir, ALLOWED_SORT_FIELDS);
+        return emailRepository.findByUserIdAndSubjectContainingIgnoreCaseOrUserIdAndBodyContainingIgnoreCase(userId, keyword, userId, keyword, pageable)
+                .map(this::mapToResponseDTO);
     }
 
-    public List<EmailResponseDTO> searchBySender(
-        Long userId, String keyword) {
+    public Page<EmailResponseDTO> searchBySender(
+        Long userId, String keyword, int page, int size, String sortBy, String sortDir) {
+        Pageable pageable = PaginationUtil.createPageable(page, size, sortBy, sortDir, ALLOWED_SORT_FIELDS);
         return emailRepository
-            .findByUserIdAndSenderContainingIgnoreCase(userId, keyword)
-            .stream()
-            .map(this::mapToResponseDTO)
-            .toList();
+            .findByUserIdAndSenderContainingIgnoreCase(userId, keyword, pageable)
+            .map(this::mapToResponseDTO);
     }
 
 }

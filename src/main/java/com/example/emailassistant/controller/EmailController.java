@@ -1,5 +1,4 @@
 package com.example.emailassistant.controller;
-import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import com.example.emailassistant.service.EmailService;
@@ -16,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import com.example.emailassistant.dto.EmailResponseDTO;
 import com.example.emailassistant.dto.EmailRequestDTO;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import com.example.emailassistant.dto.PageResponseDTO;
 
 @RestController 
 @RequestMapping("/emails")
@@ -32,8 +33,13 @@ public class EmailController {
     }
     
     @GetMapping("/user/{userId}")
-    public List<EmailResponseDTO> getEmailsByUserId(@PathVariable Long userId) {
-        return emailService.getEmailsByUserId(userId);
+    public PageResponseDTO<EmailResponseDTO> getEmailsByUserId(@PathVariable Long userId,
+         @RequestParam(defaultValue = "0") int page,
+         @RequestParam(defaultValue = "10") int size,
+         @RequestParam(defaultValue = "receivedAt") String sortBy,
+         @RequestParam(defaultValue = "desc") String sortDir) {
+        Page<EmailResponseDTO> emailPage = emailService.getEmailsByUserId(userId, page, size, sortBy, sortDir);
+        return new PageResponseDTO<>(emailPage);
     }
 
     @PutMapping("/{emailId}")
@@ -48,18 +54,33 @@ public class EmailController {
     }
 
     @GetMapping("/user/{userId}/category")
-    public List<EmailResponseDTO> getEmailsByUserIdAndCategory(@PathVariable Long userId, @RequestParam String category) {
-        return emailService.getEmailsByUserIdAndCategory(userId, category);
+    public PageResponseDTO<EmailResponseDTO> getEmailsByUserIdAndCategory(@PathVariable Long userId, @RequestParam String category,
+         @RequestParam(defaultValue = "0") int page,
+         @RequestParam(defaultValue = "10") int size,
+         @RequestParam(defaultValue = "receivedAt") String sortBy,
+         @RequestParam(defaultValue = "desc") String sortDir) {
+        Page<EmailResponseDTO> emailPage = emailService.getEmailsByUserIdAndCategory(userId, category, page, size, sortBy, sortDir);
+        return new PageResponseDTO<>(emailPage);
     }
 
     @GetMapping("/user/{userId}/important")
-    List<EmailResponseDTO> getImportantEmailsByUserId(@PathVariable Long userId) {
-        return emailService.getImportantEmailsByUserId(userId);
+    PageResponseDTO<EmailResponseDTO> getImportantEmailsByUserId(@PathVariable Long userId,
+         @RequestParam(defaultValue = "0") int page,
+         @RequestParam(defaultValue = "10") int size,
+         @RequestParam(defaultValue = "receivedAt") String sortBy,
+         @RequestParam(defaultValue = "desc") String sortDir) {
+        Page<EmailResponseDTO> emailPage = emailService.getImportantEmailsByUserId(userId, page, size, sortBy, sortDir);
+        return new PageResponseDTO<>(emailPage);
     }
 
     @GetMapping("/user/{userId}/unread")
-    List<EmailResponseDTO> getUnreadEmailsByUserId(@PathVariable Long userId) {
-        return emailService.getUnreadEmailsByUserId(userId);
+    PageResponseDTO<EmailResponseDTO> getUnreadEmailsByUserId(@PathVariable Long userId,
+         @RequestParam(defaultValue = "0") int page,
+         @RequestParam(defaultValue = "10") int size,
+         @RequestParam(defaultValue = "receivedAt") String sortBy,
+         @RequestParam(defaultValue = "desc") String sortDir) {
+        Page<EmailResponseDTO> emailPage = emailService.getUnreadEmailsByUserId(userId, page, size, sortBy, sortDir);
+        return new PageResponseDTO<>(emailPage);
     }
 
     @PatchMapping("/{emailId}/isRead")
@@ -73,13 +94,23 @@ public class EmailController {
     }
 
     @GetMapping("/user/{userId}/search")
-    public List<EmailResponseDTO> searchEmails(@PathVariable Long userId, @RequestParam String query) {
-        return emailService.searchEmails(userId, query);
+    public PageResponseDTO<EmailResponseDTO> searchEmails(@PathVariable Long userId, @RequestParam String keyword,
+         @RequestParam(defaultValue = "0") int page,
+         @RequestParam(defaultValue = "10") int size,
+         @RequestParam(defaultValue = "receivedAt") String sortBy,
+         @RequestParam(defaultValue = "desc") String sortDir) {
+        Page<EmailResponseDTO> emailPage = emailService.searchEmails(userId, keyword, page, size, sortBy, sortDir);
+        return new PageResponseDTO<>(emailPage);
     }
 
     @GetMapping("/user/{userId}/search/sender")
-    public List<EmailResponseDTO> searchBySender(@PathVariable Long userId, @RequestParam String sender) {
-        return emailService.searchBySender(userId, sender);
+    public PageResponseDTO<EmailResponseDTO> searchBySender(@PathVariable Long userId, @RequestParam String keyword,
+         @RequestParam(defaultValue = "0") int page,
+         @RequestParam(defaultValue = "10") int size,
+         @RequestParam(defaultValue = "receivedAt") String sortBy,
+         @RequestParam(defaultValue = "desc") String sortDir) {
+        Page<EmailResponseDTO> emailPage = emailService.searchBySender(userId, keyword, page, size, sortBy, sortDir);
+        return new PageResponseDTO<>(emailPage);
     }
 
 }
